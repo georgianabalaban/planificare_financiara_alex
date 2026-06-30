@@ -1,0 +1,412 @@
+/* ============ Planificator Capital — stiluri ============ */
+:root {
+  --bg: #f4f6fb;
+  --panel: #ffffff;
+  --ink: #1c2430;
+  --muted: #6b7688;
+  --line: #e3e8f0;
+  --accent: #2563eb;
+  --accent-d: #1e40af;
+  --cap: #2563eb;     /* capital */
+  --exp: #e11d48;     /* cheltuieli */
+  --gain: #16a34a;    /* castig capital */
+  --fi: #f59e0b;      /* independenta financiara */
+  --tr: #7c3aed;      /* punct de redresare */
+  --pos: #16a34a;
+  --neg: #dc2626;
+  --shadow: 0 1px 3px rgba(20,30,50,.07), 0 6px 20px rgba(20,30,50,.05);
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* ---------- header / dashboard compact ---------- */
+.app-header {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  color: #fff;
+  padding: 6px clamp(12px, 2vw, 24px) 7px;
+}
+.dash-bar {
+  display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap;
+}
+.dash-brand {
+  display: flex; align-items: center; gap: 8px; flex: 0 0 auto;
+}
+.app-header h1 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; }
+
+.dash-stats {
+  display: flex; flex: 1 1 auto; align-items: center; gap: 0;
+  min-width: 0; overflow-x: auto; scrollbar-width: thin;
+}
+.dash-stat {
+  display: flex; align-items: baseline; gap: 5px; flex: 0 0 auto;
+  padding: 2px 12px; border-left: 1px solid rgba(255,255,255,.22);
+  white-space: nowrap;
+}
+.dash-stat:first-child { border-left: none; padding-left: 0; }
+.dash-stat.accent { color: #fde68a; }
+.dash-stat.recover { color: #ddd6fe; }
+.stat-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; opacity: .72; font-weight: 600; }
+.stat-val { font-size: 15px; font-weight: 800; line-height: 1.1; }
+.dash-stat.accent .stat-val { font-size: 14px; }
+.stat-sub { font-size: 10.5px; opacity: .78; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; }
+
+.scenario-bar { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
+.scenario-bar select {
+  padding: 5px 8px; border-radius: 6px; border: none; background: rgba(255,255,255,.16);
+  color: #fff; font-size: 12px; min-width: 120px; max-width: 160px;
+}
+.scenario-bar select option { color: #1c2430; }
+.scenario-bar .btn { padding: 5px 8px; font-size: 13px; min-width: 32px; }
+
+.banner {
+  margin-top: 5px; padding: 4px 10px; border-radius: 6px;
+  font-size: 11.5px; line-height: 1.35;
+}
+.banner.ok { background: rgba(22,163,74,.18); border: 1px solid rgba(22,163,74,.45); }
+.banner.warn { background: rgba(245,158,11,.2); border: 1px solid rgba(245,158,11,.5); }
+.banner:empty { display: none; }
+
+.real-badge {
+  display: none; align-items: center;
+  background: rgba(22,163,74,.85); color: #fff;
+  font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+}
+
+/* ---------- layout: configurare (stânga, pliabilă) + rezultate (dreapta) ---------- */
+html, body { height: 100%; }
+body {
+  display: flex; flex-direction: column;
+  min-height: 100vh; min-height: 100dvh;
+  overflow: hidden;
+}
+.app-header { flex: 0 0 auto; }
+
+.workspace {
+  display: flex; flex: 1 1 auto; gap: clamp(12px, 1.2vw, 20px);
+  align-items: stretch; min-height: 0; width: 100%;
+  padding: clamp(10px, 1.2vw, 18px) clamp(12px, 1.5vw, 24px);
+}
+.sidebar {
+  flex: 0 0 clamp(360px, 38vw, 920px);
+  width: clamp(360px, 38vw, 920px);
+  min-width: 0; height: 100%; overflow-x: hidden; overflow-y: auto;
+  padding-right: 4px;
+}
+.sidebar-head {
+  position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg); padding: 2px 2px 10px; margin-bottom: 2px;
+}
+.sidebar-title { font-weight: 800; font-size: 15px; }
+.sidebar-foot { color: var(--muted); font-size: 11.5px; padding: 2px 4px 8px; }
+.sidebar .panel { margin-bottom: 14px; }
+
+.results-col {
+  flex: 1 1 0; min-width: 0; height: 100%;
+  display: flex; flex-direction: column; gap: clamp(12px, 1.2vw, 18px);
+  overflow: hidden;
+}
+.results-col .panel { margin-bottom: 0; }
+.results-col .panel.chart-panel {
+  flex: 1 1 48%; min-height: 240px;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.results-col .panel.chart-panel > h2 { flex: 0 0 auto; }
+.results-col .panel.chart-panel .panel-body {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column;
+}
+.results-col .panel.chart-panel .legend { flex: 0 0 auto; }
+.results-col .panel.table-panel {
+  flex: 1 1 52%; min-height: 220px;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.results-col .panel.table-panel > h2 { flex: 0 0 auto; }
+.results-col .panel.table-panel .panel-body {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column;
+}
+.results-col .panel.table-panel .toolbar { flex: 0 0 auto; }
+.results-col .panel.table-panel .hint { flex: 0 0 auto; margin-bottom: 0; }
+.results-col .table-scroll {
+  flex: 1 1 auto; min-height: 0; max-height: none;
+  overflow: auto;
+  border: 1px solid var(--line); border-radius: 8px;
+}
+
+body.cfg-collapsed .sidebar { display: none; }
+body.cfg-collapsed .results-col { flex: 1 1 100%; }
+
+.btn.sm { padding: 5px 10px; font-size: 12px; }
+
+/* buton de re-afișare a configurării (apare doar când e ascunsă) */
+.reopen-btn {
+  position: fixed; left: 14px; bottom: 18px; z-index: 60; display: none;
+  font: inherit; font-weight: 700; font-size: 13px; cursor: pointer;
+  padding: 10px 16px; border-radius: 10px; border: none; color: #fff;
+  background: var(--accent); box-shadow: 0 4px 14px rgba(37,99,235,.4);
+}
+.reopen-btn:hover { background: var(--accent-d); }
+body.cfg-collapsed .reopen-btn { display: inline-flex; }
+
+/* ecrane înguste: o singură coloană, derulare pe pagină */
+@media (max-width: 1100px) {
+  body { overflow: auto; height: auto; min-height: 100vh; }
+  .workspace { flex-direction: column; flex: none; overflow: visible; height: auto; }
+  .sidebar { width: 100%; flex: none; height: auto; overflow: visible; padding-right: 0; }
+  .results-col { height: auto; overflow: visible; }
+  .results-col .panel.chart-panel,
+  .results-col .panel.table-panel { flex: none; min-height: 0; display: block; overflow: visible; }
+  .results-col .panel.chart-panel .panel-body,
+  .results-col .panel.table-panel .panel-body { display: block; }
+  .results-col .table-scroll { max-height: 620px; flex: none; }
+  .sidebar-head { display: none; }
+  body.cfg-collapsed .sidebar { display: block; }
+  .reopen-btn { display: none !important; }
+}
+
+/* ecrane late: ascunde subtitlurile KPI ca să rămână o singură linie */
+@media (min-width: 900px) {
+  .dash-stat .stat-sub { display: none; }
+}
+@media (max-width: 720px) {
+  .dash-brand h1 { font-size: 14px; }
+  .stat-val { font-size: 14px; }
+  .dash-stat { padding: 2px 8px; }
+}
+
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden;
+}
+.panel > h2 {
+  margin: 0; padding: 14px 18px; font-size: 15px; font-weight: 700;
+  border-bottom: 1px solid var(--line); background: #fafbfe;
+}
+.panel > h2.collapsible { cursor: pointer; user-select: none; }
+.panel > h2.collapsible::before { content: "▾ "; color: var(--muted); }
+.panel.collapsed > h2.collapsible::before { content: "▸ "; }
+.panel.collapsed .panel-body { display: none; }
+.panel-body { padding: 16px 18px; }
+.hint { color: var(--muted); font-size: 12.5px; margin: 0 0 12px; }
+
+/* ---------- grids & inputs ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 16px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+label.rate input { border-color: var(--accent); }
+label.wide { grid-column: 1 / -1; max-width: 480px; }
+input, select {
+  font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: #fff; color: var(--ink); width: 100%;
+}
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+input.num { text-align: right; }
+input[type=checkbox] { width: auto; }
+
+/* ---------- mini & editable tables ---------- */
+table.mini { border-collapse: collapse; width: 100%; }
+table.mini th, table.mini td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+table.mini th { font-size: 12px; color: var(--muted); font-weight: 600; }
+table.mini td:first-child { font-weight: 600; }
+
+.table-scroll { overflow: auto; }
+.cards { display: flex; flex-direction: column; gap: 10px; }
+.edit-card {
+  border: 1px solid var(--line); border-left: 3px solid var(--line);
+  border-radius: 10px; padding: 10px 11px; background: #fcfdff;
+}
+.edit-card.income { border-left-color: var(--gain); }
+.edit-card.expense { border-left-color: var(--exp); }
+.edit-card.override { border-left-color: var(--accent); }
+/* fiecare card pe o singură linie: etichetă deasupra, câmpuri confortabile */
+.edit-card-row { display: flex; flex-wrap: nowrap; gap: 8px; align-items: flex-end; }
+.edit-card-row label {
+  display: flex; flex-direction: column; gap: 3px; flex: 0 0 auto;
+  font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: none;
+}
+.edit-card-row label.f-name { flex: 1 1 96px; min-width: 84px; }
+.edit-card-row input, .edit-card-row select { padding: 8px 9px; font-size: 13.5px; }
+.edit-card-row .i-cat { width: 158px; }
+.edit-card-row .i-freq { width: 86px; }
+.edit-card-row .o-preset { width: 188px; }
+.edit-card-row .o-stream { width: 152px; }
+.edit-card-row .o-mode { width: 168px; }
+/* card de eveniment: rândul avansat + sumar în cuvinte */
+.edit-card .edit-card-row + .edit-card-row { margin-top: 8px; }
+.edit-card-row.adv { flex-wrap: wrap; }
+.ov-summary { margin: 8px 0 0; font-size: 12px; color: var(--accent-d); background: #eef3ff;
+  border-radius: 6px; padding: 6px 9px; }
+.edit-card-row input.num { width: 66px; text-align: right; }
+.edit-card-row input.ynum { width: 46px; text-align: center; padding: 8px 5px; }
+.edit-card-row label.chk { align-items: center; }
+.edit-card-row label.chk input { width: auto; margin-top: 7px; transform: scale(1.2); }
+.edit-card-row .del { align-self: flex-end; font-size: 14px; padding: 8px 10px; }
+.range-pair { display: flex; align-items: center; gap: 6px; }
+.range-pair .dash { color: var(--muted); }
+button.del { background: none; border: 1px solid var(--line); color: var(--neg); cursor: pointer; font-size: 13px; line-height: 1; padding: 6px 9px; border-radius: 6px; }
+button.del:hover { background: rgba(220,38,38,.1); border-color: var(--neg); }
+
+/* ---------- buttons ---------- */
+.btn {
+  font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
+  padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent);
+  background: var(--accent); color: #fff; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { background: var(--accent-d); border-color: var(--accent-d); }
+.btn.ghost { background: #fff; color: var(--muted); border-color: var(--line); }
+.btn.ghost:hover { background: #f1f3f9; color: var(--ink); }
+.btn.add { margin-top: 10px; background: #fff; color: var(--accent); border-style: dashed; }
+.btn.add:hover { background: #eef3ff; }
+.btn.file { position: relative; overflow: hidden; }
+.scenario-bar .btn { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.3); }
+.scenario-bar .btn:hover { background: rgba(255,255,255,.3); }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+
+/* legendă deasupra tabelului */
+.table-legend {
+  display: flex; flex-wrap: wrap; gap: 14px 22px; margin-bottom: 10px;
+  font-size: 12px; color: var(--muted);
+}
+.table-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.table-legend .lg { width: 12px; height: 12px; border-radius: 3px; flex: 0 0 auto; }
+.table-legend .lg.living { background: #15803d; }
+.table-legend .lg.invest { background: #1e40af; }
+.table-legend .lg.if { background: #b45309; }
+
+/* ---------- comutator „în banii de azi" ---------- */
+.head-flex { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.switch input { display: none; }
+.switch .track { width: 38px; height: 22px; border-radius: 999px; background: #cbd5e1; position: relative; transition: background .15s; flex: 0 0 auto; }
+.switch .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s; }
+.switch input:checked + .track { background: var(--gain); }
+.switch input:checked + .track::after { transform: translateX(16px); }
+.real-only { display: none; }
+body.real-mode .real-only { display: inline; }
+
+/* ---------- legend ---------- */
+.legend { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+.sw.cap { background: var(--cap); } .sw.exp { background: var(--exp); }
+.sw.gain { background: var(--gain); } .sw.fi { background: var(--fi); height: 12px; width: 3px; }
+.sw.tr { background: var(--tr); height: 12px; width: 3px; }
+
+/* ---------- chart ---------- */
+.chart-host {
+  position: relative; flex: 1 1 auto; min-height: 0;
+  display: flex; align-items: stretch;
+}
+#chart {
+  flex: 1 1 auto; min-height: 0; width: 100%;
+  display: flex; align-items: stretch;
+}
+#chart svg { width: 100%; height: 100%; min-height: 200px; display: block; }
+.grid { stroke: #eef1f7; stroke-width: 1; }
+.cap-area { fill: rgba(37,99,235,.10); stroke: none; }
+.cap-line { fill: none; stroke: var(--cap); stroke-width: 2.5; }
+.exp-line { fill: none; stroke: var(--exp); stroke-width: 2; }
+.gain-line { fill: none; stroke: var(--gain); stroke-width: 2; }
+.fi-line { stroke: var(--fi); stroke-width: 2; stroke-dasharray: 5 4; }
+.fi-label { fill: var(--fi); font-size: 12px; font-weight: 700; text-anchor: middle; }
+.tr-line { stroke: var(--tr); stroke-width: 2; stroke-dasharray: 5 4; }
+.tr-label { fill: var(--tr); font-size: 12px; font-weight: 700; }
+.tr-dot { fill: var(--tr); stroke: #fff; stroke-width: 1.5; }
+.axis-l { fill: var(--muted); font-size: 11px; text-anchor: end; }
+.axis-r { fill: var(--muted); font-size: 11px; text-anchor: start; }
+.axis-x { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+.axis-title { fill: var(--muted); font-size: 11px; font-weight: 600; }
+.hover-line { stroke: #b9c2d4; stroke-width: 1; stroke-dasharray: 3 3; }
+.dot { stroke: #fff; stroke-width: 1.5; }
+.dot.cap { fill: var(--cap); } .dot.exp { fill: var(--exp); } .dot.gain { fill: var(--gain); }
+.chart-tip {
+  position: absolute; top: 10px; display: none; pointer-events: none;
+  background: #fff; border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: var(--shadow); padding: 8px 11px; font-size: 12px; min-width: 180px; z-index: 5;
+}
+.chart-tip strong { display: block; margin-bottom: 4px; }
+.chart-tip .sw { width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+.chart-tip .tip-fi { color: var(--fi); font-weight: 700; margin-top: 4px; }
+.chart-tip .tip-tr { color: var(--tr); font-weight: 700; margin-top: 4px; }
+
+/* ---------- projection table ---------- */
+table.proj { border-collapse: collapse; width: 100%; min-width: 1100px; font-size: 12.5px; }
+table.proj th {
+  position: sticky; top: 0; background: #1e3a8a; color: #fff; font-weight: 600;
+  padding: 9px 10px; text-align: right; white-space: nowrap; font-size: 11.5px;
+}
+table.proj th:first-child, table.proj th:nth-child(2) { text-align: left; }
+table.proj td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.proj td:first-child, table.proj td:nth-child(2) { text-align: left; font-weight: 600; }
+table.proj tr:nth-child(even) { background: #fafbfe; }
+table.proj tr:hover { background: #eef3ff; }
+table.proj td.strong { font-weight: 700; color: var(--accent-d); }
+table.proj td.pos { color: var(--pos); }
+table.proj td.neg { color: var(--neg); }
+table.proj tr.fi-row { background: rgba(245,158,11,.16) !important; }
+table.proj tr.fi-row td:first-child { color: #b45309; }
+table.proj tr.tr-row { background: rgba(124,58,237,.16) !important; }
+table.proj tr.tr-row td:first-child { color: #6d28d9; font-weight: 700; }
+table.proj tr.neg-row { background: rgba(220,38,38,.08) !important; }
+.table-scroll { overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+
+/* antet grupat: Info | Flux trai | Investiții | IF */
+table.proj thead tr.grp-row th {
+  top: 0; height: 28px; padding: 4px 10px; text-align: center;
+  font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+  border-left: 2px solid rgba(255,255,255,.22);
+}
+table.proj thead tr.detail-row th { top: 28px; }
+table.proj th.grp-info { background: #334155; }
+table.proj th.grp-living { background: #15803d; }
+table.proj th.grp-invest { background: #1e40af; }
+table.proj th.grp-if { background: #b45309; }
+table.proj th.h-living, table.proj th.h-living-result { background: #15803d; }
+table.proj th.h-living-result { font-weight: 800; border-left: 2px solid rgba(255,255,255,.25); }
+table.proj th.h-invest { background: #2563eb; }
+table.proj th.h-invest-cost { background: #1e3a8a; }
+table.proj th.h-invest-result { background: #1d4ed8; font-weight: 800; border-left: 2px solid rgba(255,255,255,.25); }
+table.proj th.h-expense { background: #b91c1c; }
+table.proj th.h-portfolio { background: #1e40af; }
+table.proj th.h-portfolio-final { background: #1e3a8a; font-weight: 800; }
+table.proj th.h-if { background: #b45309; }
+table.proj td.invest-net { font-weight: 700; }
+table.proj td.passive-total { font-weight: 700; color: var(--gain); }
+table.proj td.passive-total.fi-hit, table.proj tr.fi-row td.passive-total { color: #b45309; }
+table.proj td.cover-cell { font-weight: 700; text-align: right; }
+table.proj td.cover-ok { color: #15803d; }
+table.proj td.cover-warn { color: #ca8a04; }
+table.proj td.cover-low { color: var(--muted); }
+table.proj tr.fi-row td.cover-cell.cover-ok { color: #b45309; }
+
+/* buton de extindere a coloanei „Ch. adiționale" pe categorii */
+.col-toggle { cursor: pointer; user-select: none; display: inline-block; margin-left: 4px;
+  padding: 0 4px; border-radius: 4px; background: rgba(255,255,255,.18); }
+.col-toggle:hover { background: rgba(255,255,255,.34); }
+table.proj th.cat-col { font-size: 11px; }
+table.proj th.h-expense.cat-col { background: #9f1239; }
+table.proj th.h-invest-cost.cat-col { background: #172554; }
+table.proj td.cat-col { color: var(--muted); }
+
+/* coloana Note: text liber, aliniat la stânga, încadrat pe mai multe rânduri */
+table.proj th.note-col { text-align: left; }
+table.proj td.note-cell {
+  text-align: left; white-space: normal; word-break: break-word;
+  max-width: 230px; min-width: 150px; font-size: 11.5px; color: var(--ink); line-height: 1.35;
+}
+.chart-tip .tip-detail { color: var(--muted); font-size: 11px; margin: 2px 0 0 15px; }
+
+/* ---------- footer ---------- */
+.app-footer { text-align: center; padding: 20px; color: var(--muted); font-size: 12.5px; }
+
+@media (max-width: 720px) {
+  .scenario-bar { width: 100%; justify-content: flex-end; }
+}

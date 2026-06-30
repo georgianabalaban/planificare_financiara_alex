@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planificator Capital & Independență Financiară</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="dash-bar">
+    <div class="dash-brand">
+      <h1>Planificator Capital &amp; IF</h1>
+      <span id="real-badge" class="real-badge" title="Valorile sunt ajustate la inflație">Banii de azi</span>
+    </div>
+    <div class="dash-stats">
+      <div class="dash-stat accent">
+        <span class="stat-lbl">IF</span>
+        <span class="stat-val" id="kpi-fi-year">—</span>
+        <span class="stat-sub" id="kpi-fi-sub"></span>
+      </div>
+      <div class="dash-stat recover">
+        <span class="stat-lbl">Redresare</span>
+        <span class="stat-val" id="kpi-turn">—</span>
+        <span class="stat-sub" id="kpi-turn-sub"></span>
+      </div>
+      <div class="dash-stat">
+        <span class="stat-lbl">Epuizare</span>
+        <span class="stat-val" id="kpi-depletion">—</span>
+        <span class="stat-sub" id="kpi-depletion-sub"></span>
+      </div>
+      <div class="dash-stat">
+        <span class="stat-lbl">Capital final</span>
+        <span class="stat-val" id="kpi-final">—</span>
+        <span class="stat-sub" id="kpi-final-sub"></span>
+      </div>
+    </div>
+    <div class="scenario-bar">
+      <select id="scenario-select" title="Scenarii salvate"></select>
+      <button id="btn-scenario-save" class="btn sm" title="Salvează scenariul curent">💾</button>
+      <button id="btn-scenario-del" class="btn ghost sm" title="Șterge scenariul selectat">🗑</button>
+    </div>
+  </div>
+  <div id="fi-banner" class="banner"></div>
+</header>
+
+<main class="workspace">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <span class="sidebar-title">⚙️ Configurare</span>
+      <button id="collapse-config" class="btn ghost sm" title="Ascunde configurarea">◀ Ascunde</button>
+    </div>
+  <!-- ============ CONFIGURARE CENTRALĂ ============ -->
+  <section class="panel">
+    <h2 class="collapsible">⚙️ Configurare centrală</h2>
+    <div class="panel-body">
+      <p class="hint">Locul central de unde controlezi tot. Procentele se aplică automat în toate previziunile anuale.</p>
+      <div class="grid">
+        <label>Valoare de start
+          <input type="number" data-bind="settings.startValue"></label>
+        <label>Orizont (ani)
+          <input type="number" min="1" max="80" data-bind="settings.years"></label>
+        <label>An calendaristic start
+          <input type="number" data-bind="settings.startYear"></label>
+        <label>Monedă
+          <input type="text" maxlength="4" data-bind="settings.currency"></label>
+        <label class="rate">Inflație (%)
+          <input type="number" step="0.1" data-bind="settings.inflation" data-fmt="percent"></label>
+        <label class="rate">Randament capital (%)
+          <input type="number" step="0.1" data-bind="settings.capitalReturn" data-fmt="percent"></label>
+        <label>Vârsta ta acum
+          <input type="number" min="0" data-bind="settings.ageYou"></label>
+        <label>Vârsta partener/ă acum
+          <input type="number" min="0" data-bind="settings.ageSpouse"></label>
+        <label>Pensie (lunar, gospodărie)
+          <input type="number" min="0" data-bind="settings.pensionMonthly"></label>
+        <label>Pensia începe la vârsta
+          <input type="number" min="0" data-bind="settings.pensionStartAge"></label>
+        <p class="hint wide" style="margin:0">De la vârsta pensionării, <b>salariile se opresc</b> automat — pensia vine în locul lor.</p>
+        <label class="wide">Pragul independenței financiare
+          <select data-bind="settings.fiBasis">
+            <option value="living">Cheltuieli de trai (curente + adiționale)</option>
+            <option value="total">Cheltuieli totale (inclusiv investiții)</option>
+          </select></label>
+      </div>
+      <p class="hint">Independența financiară = anul în care venitul din investiții (câștigul din capital + chiriile) acoperă pragul ales.
+        „De trai" exclude costurile de investiții (taxe, consultanță, rate pe credite investiționale etc.).</p>
+    </div>
+  </section>
+
+  <!-- ============ FLUXURI DE BAZĂ ============ -->
+  <section class="panel">
+    <h2 class="collapsible">💶 Venituri &amp; cheltuieli lunare de bază</h2>
+    <div class="panel-body">
+      <p class="hint">Sume <b>lunare</b>. „Creștere reală" se adaugă <b>peste</b> inflație (0 = crește doar cu inflația).
+        <b>Costurile investiții</b> = taxe, TVA, abonamente comunități, consultanță, pierderi FX — nu contribuții la capital.
+        Chiriile sunt la „Elemente personalizate" (categoria <b>Venit din investiții</b>).</p>
+      <table class="mini">
+        <thead><tr><th>Flux</th><th>Sumă lunară</th><th>Creștere reală/an (%)</th></tr></thead>
+        <tbody>
+          <tr><td>Salarii (familie)</td>
+            <td><input type="number" data-bind="streams.salaries.amount" class="num"></td>
+            <td><input type="number" step="0.5" data-bind="streams.salaries.growth" data-fmt="percent" class="num"></td></tr>
+          <tr><td>Cheltuieli curente</td>
+            <td><input type="number" data-bind="streams.currentExpenses.amount" class="num"></td>
+            <td><input type="number" step="0.5" data-bind="streams.currentExpenses.growth" data-fmt="percent" class="num"></td></tr>
+          <tr><td>Costuri investiții (taxe, TVA, consultanță, FX…)</td>
+            <td><input type="number" data-bind="streams.investmentExpenses.amount" class="num"></td>
+            <td><input type="number" step="0.5" data-bind="streams.investmentExpenses.growth" data-fmt="percent" class="num"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ ELEMENTE PERSONALIZATE ============ -->
+  <section class="panel">
+    <h2 class="collapsible">➕ Elemente personalizate (chirii, copii, rate, achiziții)</h2>
+    <div class="panel-body">
+      <p class="hint">Adaugă venituri/cheltuieli pe un <b>interval de ani</b> și alege o <b>categorie</b>.
+        Ex: chirii (venit din investiții), copii, <b>rate achiziții personale</b> (mașină, casă), <b>rate achiziții investiții</b>
+        (apartamente, terenuri), aport unic. Bifează „Idx" dacă suma crește cu inflația.</p>
+      <div id="items-body" class="cards"></div>
+      <button id="add-item" class="btn add">+ Adaugă element</button>
+    </div>
+  </section>
+
+  <!-- ============ EVENIMENTE & AJUSTĂRI PE ANI ============ -->
+  <section class="panel">
+    <h2 class="collapsible">🔧 Evenimente de viață (maternitate, part-time, demisie)</h2>
+    <div class="panel-body">
+      <p class="hint">Alege un <b>eveniment</b> și intervalul de ani; restul se completează automat (poți ajusta oricând).
+        Sub fiecare card vezi în cuvinte ce se întâmplă. Pensia se setează separat, în „Configurare centrală".</p>
+      <div id="overrides-body" class="cards"></div>
+      <button id="add-override" class="btn add">+ Adaugă ajustare</button>
+    </div>
+  </section>
+
+    <p class="sidebar-foot">Datele se salvează automat în acest browser. „Export configurare" face backup pe disc.</p>
+  </aside>
+
+  <section class="results-col">
+  <!-- ============ REZULTATE: GRAFIC ============ -->
+  <section class="panel results chart-panel">
+    <h2 class="head-flex">📈 Evoluția capitalului
+      <label class="switch" title="Comută între euro nominali (viitori) și puterea de cumpărare de azi">
+        <input type="checkbox" data-bind="settings.displayReal">
+        <span class="track"></span>
+        <span class="switch-text">În banii de azi</span>
+      </label>
+    </h2>
+    <div class="panel-body">
+      <div class="legend">
+        <span><span class="sw cap"></span>Capital total</span>
+        <span><span class="sw exp"></span><span id="leg-exp">Cheltuieli de trai</span></span>
+        <span><span class="sw gain"></span>Venit din investiții (capital + chirii)</span>
+        <span><span class="sw fi"></span>Independență financiară</span>
+        <span><span class="sw tr"></span>Punct de redresare</span>
+      </div>
+      <div class="chart-host">
+        <div id="chart"></div>
+        <div id="chart-tip" class="chart-tip"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REZULTATE: TABEL ============ -->
+  <section class="panel results table-panel">
+    <h2>📋 Previziune anuală detaliată</h2>
+    <div class="panel-body">
+      <div class="toolbar">
+        <button id="btn-csv" class="btn">⬇️ Export CSV</button>
+        <button id="btn-export" class="btn">⬇️ Export configurare (JSON)</button>
+        <label class="btn file">⬆️ Import configurare<input type="file" id="file-import" accept="application/json" hidden></label>
+        <button id="btn-reset" class="btn ghost">↺ Resetează la implicit</button>
+      </div>
+      <div class="table-legend">
+        <span><span class="lg living"></span><b>Flux trai</b>: salarii + alte venituri − chelt. trai = <b>Economii</b> (fără chirii &amp; fără ch. investiții)</span>
+        <span><span class="lg invest"></span><b>Investiții</b>: chirii − ch. investiții = net → alimentează portofoliul (+ randament)</span>
+        <span><span class="lg if"></span>IF: <b>Acoperire</b> = venit pasiv ÷ prag (≥100% = ★)</span>
+      </div>
+      <div id="table-wrap" class="table-scroll"></div>
+      <p class="hint">★ = acoperire IF ≥ 100%. <b>Economii</b> = bugetul gospodăriei (muncă − cheltuieli de trai).
+        Chiriile și costurile investițiilor sunt în blocul albastru. Expandare ▸ pe coloanele de cheltuieli.
+        <span class="real-only"><b>· valorile sunt afișate în banii de azi.</b></span></p>
+    </div>
+  </section>
+  </section><!-- /.results-col -->
+</main>
+
+<button id="reopen-config" class="reopen-btn" title="Arată configurarea">⚙️ Configurare ▸</button>
+
+<script src="app.js"></script>
+</body>
+</html>
